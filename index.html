@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#141414">
+  <title>Carta · Comidas Rápidas</title>
+  <link rel="icon" href="logo.png">
+  <style>
+    :root { --negro: #141414; --rojo: #e3161f; --rojo-osc: #b80f16; --amarillo: #ffc400; --suave: #6b6b6b; --borde: #e4e4e4; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; }
+    body {
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--negro); font-size: 17px;
+      background: linear-gradient(rgba(255,255,255,.75), rgba(255,255,255,.75)), #fff url(fondo.jpg) center top / 700px auto repeat;
+      -webkit-tap-highlight-color: transparent;
+    }
+    button, input, textarea { font: inherit; color: inherit; }
+    header { background: var(--negro); color: #fff; text-align: center; padding: 18px 14px 14px; border-bottom: 6px solid var(--rojo); }
+    header img { width: 74px; height: 74px; object-fit: contain; background: #fff; border-radius: 16px; border: 3px solid var(--amarillo); }
+    header h1 { margin: 8px 0 2px; font-size: 2rem; font-weight: 900; font-style: italic; color: var(--amarillo); text-shadow: 3px 3px 0 var(--rojo); }
+    header p { margin: 0; color: #ddd; font-size: .95rem; }
+    main { max-width: 760px; margin: 0 auto; padding: 14px 12px 120px; }
+    h2 { font-size: 1.25rem; margin: 18px 4px 10px; font-weight: 900; font-style: italic; }
+    .buscador input { width: 100%; padding: 13px 16px; border-radius: 999px; border: 2px solid var(--negro); background: #fff; font-size: 1rem; }
+    .productos { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+    .producto { background: #fff; border: 2px solid var(--borde); border-radius: 16px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+    .producto.elegido { border-color: var(--rojo); }
+    .producto img, .producto .sin-foto { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; background: #eee; }
+    .producto .sin-foto { display: grid; place-items: center; font-size: 2.6rem; }
+    .producto .info { padding: 8px 10px 10px; flex: 1; display: flex; flex-direction: column; gap: 6px; }
+    .producto .nombre { font-weight: 800; line-height: 1.2; }
+    .producto .desc { color: var(--suave); font-size: .85rem; }
+    .producto .precio { color: var(--rojo); font-weight: 900; }
+    .sel { margin-top: auto; border: 0; border-radius: 10px; padding: 10px; font-weight: 800; background: var(--amarillo); }
+    .cant { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .cant button { width: 40px; height: 40px; border-radius: 10px; border: 2px solid var(--negro); background: #fff; font-size: 1.3rem; font-weight: 800; }
+    .cant b { font-size: 1.15rem; }
+    .badge { position: absolute; top: 8px; right: 8px; background: var(--rojo); color: #fff; border-radius: 999px; min-width: 32px; height: 32px; display: grid; place-items: center; font-weight: 900; }
+    .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 14px; margin-top: 12px; }
+    .linea { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px dashed var(--borde); }
+    .linea small { display: block; color: var(--suave); }
+    .linea input { width: 100%; margin-top: 6px; border: 1px solid var(--borde); border-radius: 8px; padding: 8px; font-size: .9rem; }
+    .total { display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: 900; padding-top: 10px; }
+    label.campo { display: block; margin-bottom: 10px; font-size: .9rem; color: var(--suave); }
+    label.campo input, label.campo textarea { display: block; width: 100%; margin-top: 4px; padding: 12px; border-radius: 10px; border: 1px solid #ccc; background: #fff; font-size: 1rem; color: var(--negro); }
+    label.campo.error input { border: 2px solid var(--rojo); }
+    .opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .opcion { border: 2px solid var(--borde); background: #fff; border-radius: 12px; padding: 12px 8px; font-weight: 800; text-align: center; }
+    .opcion.on { border-color: var(--negro); background: var(--amarillo); }
+    .opcion small { display: block; font-weight: 500; font-size: .78rem; color: var(--suave); }
+    .datos-pago { background: #fff6d1; border: 2px dashed var(--amarillo); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; font-size: .95rem; }
+    .btn { border: 0; border-radius: 14px; padding: 16px; font-weight: 900; font-size: 1.1rem; width: 100%; }
+    .btn.rojo { background: var(--rojo); color: #fff; }
+    .btn.verde { background: #1fa855; color: #fff; }
+    .vacio { color: var(--suave); text-align: center; padding: 16px; }
+    .creditos { text-align: center; color: var(--suave); font-size: .72rem; margin: -100px 12px 110px; }
+    .creditos a { color: inherit; }
+    #barra-pedido { position: fixed; left: 0; right: 0; bottom: 0; padding: 10px 12px; padding-bottom: max(10px, env(safe-area-inset-bottom)); background: rgba(20,20,20,.95); }
+    #barra-pedido .btn { max-width: 736px; display: block; margin: 0 auto; }
+    #aviso { position: fixed; left: 12px; right: 12px; bottom: 90px; max-width: 520px; margin: 0 auto; background: var(--rojo); color: #fff; padding: 14px 16px; border-radius: 12px; font-weight: 700; z-index: 9; }
+  </style>
+</head>
+<body>
+  <header>
+    <img src="logo.png" alt="">
+    <h1 id="titulo">Comidas Rápidas</h1>
+    <p>Elige tus platos y confirma tu pedido por WhatsApp</p>
+  </header>
+  <main id="app"><p class="vacio">Cargando la carta…</p></main>
+  <p class="creditos">Foto de salchipapa especial: Tefa164, <a href="https://creativecommons.org/licenses/by/4.0/deed.es" target="_blank" rel="noopener">CC BY 4.0</a>, vía Wikimedia Commons (recortada).</p>
+  <div id="barra-pedido" hidden><button class="btn rojo" id="ir-pedido"></button></div>
+  <div id="aviso" hidden></div>
+
+<script>
+"use strict";
+/*
+ * Carta para clientes. La tablet manda el enlace con la carta actual dentro (después del #),
+ * así los precios siempre son los de la tablet. Al confirmar, se abre WhatsApp con el pedido
+ * escrito y un código que la tablet lee con "Pegar pedido de WhatsApp".
+ */
+const PAGOS = {
+  efectivo: { nombre: "💵 Efectivo", ayuda: "Pagas al recibir" },
+  nequi: { nombre: "Nequi", ayuda: "Transferencia" },
+  daviplata: { nombre: "Daviplata", ayuda: "Transferencia" },
+  bancolombia: { nombre: "Bancolombia", ayuda: "Transferencia" },
+};
+const $app = document.getElementById("app");
+const $barra = document.getElementById("barra-pedido");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dinero = (n) => "$ " + Math.round(Number(n) || 0).toLocaleString("es-CO");
+const normal = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+
+function desdeB64(txt) {
+  const b = atob(txt.replace(/-/g, "+").replace(/_/g, "/"));
+  return JSON.parse(new TextDecoder().decode(Uint8Array.from(b, (c) => c.charCodeAt(0))));
+}
+function aB64(obj) {
+  const bytes = new TextEncoder().encode(JSON.stringify(obj));
+  let s = ""; bytes.forEach((b) => (s += String.fromCharCode(b)));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+function aviso(msg) {
+  const $a = document.getElementById("aviso");
+  $a.textContent = msg; $a.hidden = false;
+  clearTimeout(aviso.t); aviso.t = setTimeout(() => ($a.hidden = true), 4000);
+}
+
+let C; // carta recibida
+const S = { carrito: {}, notas: {}, tipo: "domicilio", pago: "", busqueda: "" };
+
+try {
+  const m = location.hash.match(/m=([A-Za-z0-9_-]+)/);
+  C = m ? desdeB64(m[1]) : null;
+  if (C && !Array.isArray(C.m)) C = null;
+} catch { C = null; }
+
+const productos = () => C.m.map(([id, nombre, precio, foto, desc]) => ({ id, nombre, precio, foto, desc }));
+const prod = (id) => productos().find((p) => p.id === id);
+const lineas = () => Object.entries(S.carrito).filter(([, c]) => c > 0).map(([id, c]) => ({ ...prod(Number(id)), cantidad: c, nota: S.notas[id] || "" }));
+const subtotal = () => lineas().reduce((s, l) => s + l.precio * l.cantidad, 0);
+const domicilio = () => (S.tipo === "domicilio" ? Number(C.d) || 0 : 0);
+
+function pintarCarta() {
+  if (C.n) { document.getElementById("titulo").textContent = C.n; document.title = "Carta · " + C.n; }
+  $app.innerHTML = `
+    <div class="buscador"><input id="buscar" type="search" placeholder="🔍 Buscar en la carta…" value="${esc(S.busqueda)}"></div>
+    <div class="productos">
+      ${productos().map((p) => {
+        const c = S.carrito[p.id] || 0;
+        return `
+        <div class="producto ${c ? "elegido" : ""}" data-buscar="${esc(p.nombre + " " + (p.desc || ""))}">
+          ${p.foto ? `<img src="fotos/${esc(p.foto)}.jpg" alt="" loading="lazy">` : `<span class="sin-foto">🍽️</span>`}
+          ${c ? `<span class="badge">${c}</span>` : ""}
+          <div class="info">
+            <span class="nombre">${esc(p.nombre)}</span>
+            ${p.desc ? `<span class="desc">${esc(p.desc)}</span>` : ""}
+            <span class="precio">${dinero(p.precio)}</span>
+            ${c ? `<div class="cant"><button data-menos="${p.id}" aria-label="Menos">−</button><b>${c}</b><button data-mas="${p.id}" aria-label="Más">+</button></div>`
+                : `<button class="sel" data-mas="${p.id}">Seleccionar</button>`}
+          </div>
+        </div>`;
+      }).join("")}
+    </div>
+    <p class="vacio" id="nada" hidden>No encontramos ese plato.</p>
+    <div id="pedido"></div>`;
+  $app.querySelectorAll("[data-mas]").forEach((b) => (b.onclick = () => { const id = b.dataset.mas; S.carrito[id] = Math.min(50, (S.carrito[id] || 0) + 1); guardarForm(); pintarCarta(); }));
+  $app.querySelectorAll("[data-menos]").forEach((b) => (b.onclick = () => { const id = b.dataset.menos; S.carrito[id] = Math.max(0, (S.carrito[id] || 0) - 1); guardarForm(); pintarCarta(); }));
+  const $b = document.getElementById("buscar");
+  const filtrar = () => {
+    S.busqueda = $b.value; let n = 0;
+    $app.querySelectorAll(".producto").forEach((el) => { const ok = normal(el.dataset.buscar).includes(normal($b.value)); el.hidden = !ok; if (ok) n++; });
+    document.getElementById("nada").hidden = n > 0;
+  };
+  $b.oninput = filtrar; filtrar();
+  pintarPedido();
+}
+
+function pintarPedido() {
+  const ls = lineas();
+  const $p = document.getElementById("pedido");
+  $barra.hidden = !ls.length;
+  if (!ls.length) { $p.innerHTML = ""; return; }
+  document.getElementById("ir-pedido").textContent = `🛒 Ver mi pedido · ${dinero(subtotal() + domicilio())}`;
+  document.getElementById("ir-pedido").onclick = () => $p.scrollIntoView({ block: "start" });
+  const pagos = Object.keys(PAGOS).filter((k) => k === "efectivo" || (C.p && C.p[k]));
+  const f = S.form || {};
+  $p.innerHTML = `
+    <h2>🛒 Mi pedido</h2>
+    <section class="tarjeta">
+      ${ls.map((l) => `
+        <div class="linea"><span style="flex:1">${l.cantidad} x ${esc(l.nombre)}
+          <input data-nota="${l.id}" placeholder="Nota (ej: sin cebolla)" value="${esc(l.nota)}"></span><b>${dinero(l.precio * l.cantidad)}</b></div>`).join("")}
+      ${domicilio() ? `<div class="linea"><span>Domicilio</span><b>${dinero(domicilio())}</b></div>` : ""}
+      <div class="total"><span>Total</span><span>${dinero(subtotal() + domicilio())}</span></div>
+    </section>
+    <h2>📍 ¿Cómo lo quieres?</h2>
+    <section class="tarjeta">
+      <div class="opciones">
+        <button class="opcion ${S.tipo === "domicilio" ? "on" : ""}" data-tipo="domicilio">🛵 Domicilio${C.d ? `<small>${dinero(C.d)}</small>` : ""}</button>
+        <button class="opcion ${S.tipo === "local" ? "on" : ""}" data-tipo="local">🏠 Recoger en el local<small>Sin costo</small></button>
+      </div>
+      <label class="campo">Tu nombre<input id="f-nombre" value="${esc(f.nombre || "")}" autocomplete="name"></label>
+      <label class="campo">Tu teléfono<input id="f-telefono" inputmode="tel" value="${esc(f.telefono || "")}" autocomplete="tel"></label>
+      ${S.tipo === "domicilio" ? `<label class="campo">Dirección (barrio, casa, apto)<input id="f-direccion" value="${esc(f.direccion || "")}" autocomplete="street-address"></label>` : ""}
+      <label class="campo">Comentario (opcional)<textarea id="f-nota" rows="2">${esc(f.nota || "")}</textarea></label>
+    </section>
+    <h2>💳 Método de pago</h2>
+    <section class="tarjeta">
+      <div class="opciones">
+        ${pagos.map((k) => `<button class="opcion ${S.pago === k ? "on" : ""}" data-pago="${k}">${PAGOS[k].nombre}<small>${PAGOS[k].ayuda}</small></button>`).join("")}
+      </div>
+      ${S.pago && S.pago !== "efectivo" && C.p?.[S.pago] ? `<div class="datos-pago">Transfiere a <b>${PAGOS[S.pago].nombre}</b>: <b>${esc(C.p[S.pago])}</b><br>y envía el comprobante por WhatsApp.</div>` : ""}
+      <button class="btn verde" id="confirmar">✅ Confirmar pedido por WhatsApp</button>
+    </section>`;
+  $p.querySelectorAll("[data-nota]").forEach((i) => (i.oninput = () => { S.notas[i.dataset.nota] = i.value; }));
+  $p.querySelectorAll("[data-tipo]").forEach((b) => (b.onclick = () => { guardarForm(); S.tipo = b.dataset.tipo; pintarPedido(); }));
+  $p.querySelectorAll("[data-pago]").forEach((b) => (b.onclick = () => { guardarForm(); S.pago = b.dataset.pago; pintarPedido(); }));
+  document.getElementById("confirmar").onclick = confirmar;
+}
+
+function guardarForm() {
+  const v = (id) => document.getElementById(id)?.value;
+  if (!document.getElementById("f-nombre")) return;
+  S.form = { nombre: v("f-nombre"), telefono: v("f-telefono"), direccion: v("f-direccion") ?? S.form?.direccion, nota: v("f-nota") };
+}
+
+function confirmar() {
+  guardarForm();
+  const f = S.form || {};
+  const falta = (id, msg) => { aviso(msg); const el = document.getElementById(id); el?.parentElement.classList.add("error"); el?.focus(); };
+  if (!f.nombre?.trim()) return falta("f-nombre", "Escribe tu nombre.");
+  if (!f.telefono?.trim()) return falta("f-telefono", "Escribe tu teléfono.");
+  if (S.tipo === "domicilio" && !f.direccion?.trim()) return falta("f-direccion", "Escribe la dirección del domicilio.");
+  if (!S.pago) return aviso("Elige el método de pago.");
+  const ls = lineas();
+  const total = subtotal() + domicilio();
+  const codigo = aB64({
+    v: 1, t: S.tipo, pago: S.pago,
+    c: { n: f.nombre.trim(), t: f.telefono.trim(), d: S.tipo === "domicilio" ? f.direccion.trim() : "", o: (f.nota || "").trim() },
+    i: ls.map((l) => [l.id, l.cantidad, l.nota.trim()]),
+  });
+  const texto = [
+    `🍔 *NUEVO PEDIDO · ${C.n || "Comidas Rápidas"}*`,
+    "",
+    ...ls.map((l) => `• ${l.cantidad} x ${l.nombre} — ${dinero(l.precio * l.cantidad)}${l.nota.trim() ? ` (${l.nota.trim()})` : ""}`),
+    domicilio() ? `• Domicilio — ${dinero(domicilio())}` : "",
+    `*Total: ${dinero(total)}*`,
+    "",
+    `👤 ${f.nombre.trim()}`,
+    `📞 ${f.telefono.trim()}`,
+    S.tipo === "domicilio" ? `🛵 Domicilio: ${f.direccion.trim()}` : "🏠 Recojo en el local",
+    `💳 Pago: ${PAGOS[S.pago].nombre.replace("💵 ", "")}`,
+    f.nota?.trim() ? `📝 ${f.nota.trim()}` : "",
+    "",
+    "Código para el negocio (no lo borres):",
+    "CR1." + codigo,
+  ].filter((x, i, a) => x !== "" || a[i - 1] !== "").join("\n");
+  const numero = String(C.w || "").replace(/\D/g, "");
+  const tel = numero.length === 10 ? "57" + numero : numero;
+  location.href = `https://wa.me/${tel}?text=${encodeURIComponent(texto)}`;
+}
+
+if (!C) {
+  $app.innerHTML = `<section class="tarjeta"><p class="vacio">Este enlace no trae la carta completa.<br>Pide uno nuevo por WhatsApp al negocio. 🙏</p></section>`;
+} else {
+  pintarCarta();
+}
+</script>
+</body>
+</html>
